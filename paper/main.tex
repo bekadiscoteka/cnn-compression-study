@@ -8,6 +8,7 @@
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{url}
+\usepackage[hidelinks]{hyperref}  % clickable DOI links and cross-references
 
 \newcommand{\pp}{\,pp}
 \graphicspath{{figures/}}
@@ -51,7 +52,7 @@ This paper addresses these problems with a small, controlled study in which only
 
 \textit{Pruning.} Pruning moved from removing individual weights by magnitude~\cite{han2015learning} to removing whole filters by their norm~\cite{li2017pruning} and to energy-aware selection~\cite{yang2017energy}. Structured pruning yields a smaller dense network that any hardware can run faster, whereas unstructured sparsity needs dedicated support. Dependency-aware tools now prune architectures with residual connections automatically~\cite{fang2023depgraph}. Pruning and quantization have been combined since Deep Compression~\cite{han2016deep}.
 
-\textit{Embedded deployment and benchmarking.} Optimized kernels such as CMSIS-NN make int8 inference practical on Cortex-M cores~\cite{lai2018cmsisnn}, and MLPerf Tiny defines a common benchmark for such devices~\cite{banbury2021mlperftiny}. Accelerator studies cut energy on ASICs and FPGAs, mainly by reducing data movement~\cite{chen2017eyeriss,peccia2024gemmini}; approximate computing trades accuracy for energy~\cite{moons2016energy}, and adaptive schemes tune that trade-off at run time~\cite{jayakodi2018trading,hemmat2021airnn}. Critiques of the pruning literature point to inconsistent baselines and metrics~\cite{blalock2020state}, and work on benchmark variance shows that ignoring seed-to-seed variation can lead to wrong conclusions~\cite{bouthillier2021variance}. Our study applies these lessons to compression on a real microcontroller.
+\textit{Embedded deployment and benchmarking.} Optimized kernels such as CMSIS-NN make int8 inference practical on Cortex-M cores~\cite{lai2018cmsisnn}, and MLPerf Tiny defines a common benchmark for such devices~\cite{banbury2021mlperftiny}. Accelerator studies cut energy on ASICs and FPGAs, mainly by reducing data movement~\cite{chen2017eyeriss,peccia2024gemmini}; approximate computing trades accuracy for energy~\cite{moons2016energy}, and adaptive schemes tune that trade-off at run time~\cite{jayakodi2018trading,hemmat2021airnn}. Critiques of the pruning literature point to inconsistent baselines and metrics~\cite{blalock2020state}, and work on benchmark variance shows that ignoring seed-to-seed variation can lead to wrong conclusions~\cite{bouthillier2021variance}.
 
 \section{Method}
 
@@ -194,7 +195,7 @@ Fig.~\ref{fig:seeds} shows every model. Full-precision accuracy varies by at mos
 \textit{Limitations.} The study covers one model, one dataset and one microcontroller; CIFAR-10 and a small MobileNetV2 limit how far the conclusions generalize. Energy is estimated from a datasheet figure for the microcontroller alone, not measured, and therefore mirrors latency; board-level power measurement would capture memory-access effects. Three seeds give wide per-ratio intervals. The 25\,\% int8 models used a different code-generation objective, the ST runtime chose memory placement per model, and one model showed a small numerical mismatch between board and reference. Accuracy was measured with ONNX Runtime rather than on the board.
 
 \section{Conclusion}
-Under one fixed protocol on an STM32H7B3 microcontroller, int8 quantization dominated structured pruning alone, saving 4.2$\times$ estimated energy for 1.6\pp\ of accuracy. Combining it with 25\,\% pruning raised the saving to 5.1$\times$ for 3.6\pp, but no compressed configuration met a 1\pp\ budget. QAT recovered a small and significant amount of accuracy over PTQ, growing with the pruning ratio. MAC counts failed as a latency proxy across precisions, and int8 accuracy after aggressive pruning varied by up to 33\pp\ between seeds. Compression studies for microcontrollers should therefore measure on the target and report results over several seeds. Code, configurations, raw device logs and results are available at~\cite{repo}.
+Under one fixed protocol on an STM32H7B3 microcontroller, int8 quantization dominated structured pruning alone, saving 4.2$\times$ estimated energy for 1.6\pp\ of accuracy. Combining it with 25\,\% pruning raised the saving to 5.1$\times$ for 3.6\pp, but no compressed configuration met a 1\pp\ budget. QAT recovered a small and significant amount of accuracy over PTQ, growing with the pruning ratio. MAC counts failed as a latency proxy across precisions, and int8 accuracy after aggressive pruning varied by up to 33\pp\ between seeds. Compression studies for microcontrollers should therefore measure on the target and report results over several seeds.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
