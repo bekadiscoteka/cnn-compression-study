@@ -18,9 +18,8 @@
 \title{Pruning and Int8 Quantization for CNN Inference on a Cortex-M7 Microcontroller: A Controlled Multi-Seed Study}
 
 \author{\IEEEauthorblockN{Yerman Bekzat}
-\IEEEauthorblockA{\textit{Department (to be completed)} \\
-\textit{University (to be completed)}\\
-City, Country \\
+\IEEEauthorblockA{\textit{Astana IT University} \\
+Astana, Kazakhstan \\
 yermanbekzat@gmail.com}
 }
 
@@ -56,8 +55,15 @@ This paper addresses these problems with a small, controlled study in which only
 
 \section{Method}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_setup}
+\caption{Experimental pipeline. Every configuration follows the same path; only the pruning ratio, the numeric variant and the seed change. Accuracy is measured on the exported ONNX models on the host, latency and memory on the STM32H7B3I-DK board.}
+\label{fig:setup}
+\end{figure*}
+
 \subsection{Design and hypotheses}
-The study crosses pruning ratio (0, 25, 50, 75\,\% of channels) with numeric format (fp32, int8 post-training quantization (PTQ), int8 quantization-aware training (QAT)), each trained with seeds 1--3. Model, data, training recipe, board and measurement are fixed. The plan stated three hypotheses: H1, pruning combined with int8 dominates either technique alone on the accuracy--energy Pareto front; H2, QAT loses less accuracy than PTQ, and more so at high pruning; H3, MAC count preserves the ranking of configurations by measured latency (Spearman $\rho \geq 0.8$). It also fixed a selection rule: the best configuration is the one with the lowest energy whose mean accuracy is within 1\pp\ of the fp32 baseline.
+Fig.~\ref{fig:setup} shows the experimental pipeline. The study crosses pruning ratio (0, 25, 50, 75\,\% of channels) with numeric format (fp32, int8 post-training quantization (PTQ), int8 quantization-aware training (QAT)), each trained with seeds 1--3. Model, data, training recipe, board and measurement are fixed. The plan stated three hypotheses: H1, pruning combined with int8 dominates either technique alone on the accuracy--energy Pareto front; H2, QAT loses less accuracy than PTQ, and more so at high pruning; H3, MAC count preserves the ranking of configurations by measured latency (Spearman $\rho \geq 0.8$). It also fixed a selection rule: the best configuration is the one with the lowest energy whose mean accuracy is within 1\pp\ of the fp32 baseline.
 
 \subsection{Model and training}
 We use MobileNetV2~\cite{sandler2018mobilenetv2} with width multiplier 0.35 on CIFAR-10~\cite{krizhevsky2009cifar}. For $32\times32$ inputs the first convolution and the first stride-2 depthwise convolution use stride 1, so the last feature map is $4\times4$. The baseline has 408{,}938 parameters and 17.6\,M MACs. Each seed trains its own baseline in PyTorch~\cite{paszke2019pytorch} for 100 epochs with SGD (Nesterov momentum 0.9, learning rate 0.05 with cosine decay, weight decay $4\times10^{-5}$, batch 128), random crops and horizontal flips.
